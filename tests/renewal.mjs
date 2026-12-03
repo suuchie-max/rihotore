@@ -201,6 +201,16 @@ try {
       m.available(empty(), "2027-01-08").intervals[0].name,
       "冬季講習",
     ));
+  test("replaced lunge preserves past points without double counting", () => {
+    const s = empty();
+    check(s, m.START, "lunge");
+    assert.equal(m.daily(s, m.START), 1);
+    check(s, m.START, "kneeling-jump");
+    assert.equal(m.daily(s, m.START), 1);
+    m.put(s, `check:${m.START}:kneeling-jump`, { kind: "check", done: false });
+    assert.equal(m.daily(s, m.START), 0);
+    assert.equal(s.entries[`check:${m.START}:lunge`].done, true);
+  });
   console.log(`${passed} checks passed`);
 } finally {
   rmSync(out, { recursive: true, force: true });

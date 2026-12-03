@@ -259,3 +259,5 @@ button.pill { min-height: 36px; }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
 
 .r-confirm{position:fixed;inset:0;background:#4a3b3e66;z-index:1000;display:grid;place-items:center;padding:24px;}.r-confirm .card{width:min(100%,400px);box-shadow:0 12px 40px #4a3b3e33;}
+
+.r-timeline {display:flex;flex-direction:column;gap:16px;padding:12px 0;}.r-timeline li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:baseline;font-size:14px;}.r-timeline time{color:#806b72;font-variant-numeric:tabular-nums;}.r-timeline span{border-left:3px solid #dfb9c9;padding-left:14px;}.r-study-tip{background:#f8e7ec;border-radius:16px;padding:16px;font-size:14px;line-height:1.8;}.r-study-help{border:1px solid #e4d2d9;border-radius:14px;padding:14px;}.r-study-help summary{cursor:pointer;font-size:14px;min-height:28px;}.r-study-help p{font-size:14px;line-height:1.9;padding-top:12px;font-weight:500;}

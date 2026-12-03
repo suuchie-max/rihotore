@@ -41,18 +41,18 @@ export const WORKOUT = [
     hint: "秒数は下の設定を目安に。動画の指示とは異なるよ。",
   },
   {
-    id: "lunge",
-    name: "ランジ",
+    id: "kneeling-jump",
+    name: "正座ジャンプ",
     amount: 5,
-    unit: "回ずつ（左右）",
-    video: "UJ9FVlySyL8",
-    start: 18,
-    hint: "左右それぞれ。動画は動きの確認に使おう。",
+    unit: "回",
+    video: "",
+    start: 0,
+    hint: "正座から跳び上がり、両足で立つ種目。コーチに教わったフォームで。痛みがあるときは中止しよう。",
   },
   {
     id: "pushup-basic",
     name: "腕立て伏せ",
-    amount: 5,
+    amount: 20,
     unit: "回",
     video: "UJ9FVlySyL8",
     start: 63,
@@ -100,7 +100,12 @@ export function put(s: AppState, id: string, e: Entry) {
 }
 export const newId = (prefix: string) => `${prefix}:${crypto.randomUUID()}`;
 export function checked(s: AppState, date: string, item: string) {
-  return !!entries(s)[`check:${date}:${item}`]?.done;
+  const current = entries(s)[`check:${date}:${item}`];
+  // The replacement occupies the same daily point slot; old lunge records remain intact.
+  return !!(
+    current?.done ??
+    (item === "kneeling-jump" ? entries(s)[`check:${date}:lunge`]?.done : false)
+  );
 }
 export function daily(s: AppState, date: string) {
   return date < START ? 0 : ITEMS.filter((i) => checked(s, date, i.id)).length;

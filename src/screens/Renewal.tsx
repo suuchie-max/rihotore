@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AppState } from "../lib/state";
-import { todayKey, totalPoints } from "../lib/state";
+import { todayKey, totalPoints, addDays } from "../lib/state";
 import {
   STUDY,
   WORKOUT,
@@ -207,7 +207,7 @@ export default function Renewal({
       </header>
       <p className="small muted">
         {lastSync ? `同期 ${lastSync}` : "記録はこの端末にも保存されます"} ·
-        v1.0
+        v1.1
       </p>
       {confirmation && (
         <div
@@ -269,6 +269,9 @@ export default function Renewal({
               ご褒美を見る
             </button>
           </section>
+          <button className="btn secondary" onClick={() => go("study")}>
+            今日の勉強プランを見る →
+          </button>
           <div className="chara-row">
             <Character
               stage={Math.min(
@@ -957,7 +960,11 @@ function Workout({
         {load.amount}
         {item.unit} × {load.sets}セット
       </p>
-      <YouTube videoId={item.video} start={item.start} />
+      {item.video ? (
+        <YouTube videoId={item.video} start={item.start} />
+      ) : (
+        <p className="small muted">この種目のお手本動画は未登録です。</p>
+      )}
       <p>{item.hint}</p>
       <button
         className="chip"
@@ -1038,8 +1045,55 @@ function Plan({
   const tasks = Object.entries(data).filter(
     ([, e]) => e.kind === "task" && e.date === date,
   );
+  const planned = tasks.reduce((sum, [, task]) => sum + (task.minutes ?? 0), 0);
+  const finished = tasks
+    .filter(([, task]) => task.done)
+    .reduce((sum, [, task]) => sum + (task.minutes ?? 0), 0);
+  const duration = (n: number) =>
+    `${Math.floor(n / 60) ? `${Math.floor(n / 60)}時間` : ""}${n % 60 || !n ? `${n % 60}分` : ""}`;
+  const saveDismissal = (time: string) =>
+    update((s) =>
+      put(s, `plan:${date}`, {
+        ...entries(s)[`plan:${date}`],
+        kind: "plan",
+        date,
+        time,
+      }),
+    );
+  const events = [
+    {
+      time: a.school ? (plan?.time ?? "") : config(state, "dayStart"),
+      name: a.school ? "下校" : "休日のスタート",
+    },
+    ...a.intervals.map((i) => ({
+      time: clockText(i.start),
+      name: `${i.name.replace("（移動込み）", "")}（移動込み・${clockText(i.end)}まで）`,
+    })),
+    { time: config(state, "bedtime"), name: "おやすみの目安" },
+  ].sort((x, y) => (x.time || "00:00").localeCompare(y.time || "00:00"));
+  const tips = [
+    a.intervals.some((i) => i.name.includes("英語"))
+      ? "今日は塾で英語の日。出発前に、授業で使う単語を少し見ておこう。"
+      : a.intervals.some((i) => i.name.includes("数学"))
+        ? "今日は塾で数学の日。前回の問題を1問見直し、分からない所に印を付けて持っていこう。"
+        : a.intervals.some((i) => i.name.includes("ACACIA"))
+          ? "今日は練習の日。出発前に短い勉強をひとつ。帰宅後は睡眠の時間も大切に。"
+          : "今日は自分のペースで。締切が近い宿題を確かめてから、短い復習をひとつ。",
+    "迷ったら、締切の近い宿題から。そのあと社会の確認 → 数学の解き直しをひとつずつ。",
+  ];
   return (
     <>
+      <div className="row between">
+        <button className="chip" onClick={() => setDate(addDays(date, -1))}>
+          ← 前の日
+        </button>
+        <button className="chip" onClick={() => setDate(todayKey())}>
+          {date === todayKey() ? "今日" : "今日に戻る"}
+        </button>
+        <button className="chip" onClick={() => setDate(addDays(date, 1))}>
+          次の日 →
+        </button>
+      </div>
       <label>
         日付
         <input
@@ -1052,16 +1106,33 @@ function Plan({
         <p className="r-balance">
           {a.free === null
             ? "下校時刻を入れよう"
-            : `勉強に使える目安 ${a.free}分`}
+            : `勉強に使える目安 約${duration(a.free)}`}
         </p>
         <p className="small muted">
           移動・予定・夕食などを除いた目安。自由時間をすべて勉強に使う必要はありません。
         </p>
-        {a.intervals.map((i, n) => (
-          <p key={n}>
-            {clockText(i.start)}〜{clockText(i.end)} {i.name}（移動込み）
+        <p className="small">
+          予定している勉強：{duration(planned)} ／ 完了した予定：
+          {duration(finished)}
+        </p>
+        {a.free !== null && planned > a.free && (
+          <p role="status" className="r-notice">
+            予定が目安より{planned - a.free}
+            分多くなっています。優先したいものから残そう。
           </p>
-        ))}
+        )}
+        <p className="small muted">
+          夕食・お風呂・休憩 {config(state, "breaks")}
+          分と、塾・練習・移動を差し引いています。
+        </p>
+        <ol className="r-timeline">
+          {events.map((event, index) => (
+            <li key={index}>
+              <time>{event.time || "未設定"}</time>
+              <span>{event.name}</span>
+            </li>
+          ))}
+        </ol>
         <form
           key={`${date}:${plan?.time}:${plan?.status}`}
           onSubmit={(e) => {
@@ -1093,14 +1164,32 @@ function Plan({
           </label>
           <button className="btn secondary">保存</button>
         </form>
+        <div className="row">
+          <button className="chip" onClick={() => saveDismissal("17:00")}>
+            委員会の日（17:00）
+          </button>
+          <button className="chip" onClick={() => saveDismissal("")}>
+            下校時刻をクリア
+          </button>
+        </div>
         <button className="btn ghost" onClick={() => go("setup")}>
           移動・就寝・塾の時刻を調整
         </button>
       </Card>
+      {tips.map((tip) => (
+        <p className="r-study-tip" key={tip}>
+          💡 {tip}
+        </p>
+      ))}
       <Card title="今日やること">
         <p className="small muted">
           ここは予定メモ。チェックしても追加ポイントは付きません。
         </p>
+        {tasks.length === 0 && (
+          <p className="small muted">
+            まだ予定はありません。教科と、今日やる小さなひとつを下のフォームに書いてみよう。
+          </p>
+        )}
         {tasks.map(([id, t]) => (
           <label className="r-check" key={id}>
             <input
@@ -1117,6 +1206,7 @@ function Plan({
           </label>
         ))}
         <form
+          key={date}
           onSubmit={(e) => {
             e.preventDefault();
             const f = e.currentTarget,
@@ -1148,7 +1238,12 @@ function Plan({
           </label>
           <label>
             やること
-            <input name="task" required maxLength={200} />
+            <input
+              name="task"
+              required
+              maxLength={200}
+              placeholder="例：教科書p.52〜55を読む、ワークを1ページ"
+            />
           </label>
           <div className="row">
             <label>
@@ -1169,6 +1264,17 @@ function Plan({
           </div>
           <button className="btn primary">予定を追加</button>
         </form>
+      </Card>
+      <Card title="よくある迷い">
+        <p className="small muted">
+          迷ったときのヒント。いまの自分に合うものを選ぼう。
+        </p>
+        {STUDY_HELP.map(([question, answer]) => (
+          <details className="r-study-help" key={question}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
       </Card>
     </>
   );
@@ -1309,3 +1415,31 @@ function Records({
     </>
   );
 }
+
+// Original guidance for Riho; the supplied screenshots only show the FAQ titles.
+const STUDY_HELP = [
+  [
+    "何から始めたらいいか分からない",
+    "まず提出日が近い宿題を確認。それがなければ、社会の用語を3つ確かめるか、数学の間違えた問題を1問。全部決めなくても、最初の5分だけ決めれば大丈夫。",
+  ],
+  [
+    "社会が覚えられない",
+    "一度にたくさん覚えようとせず、用語を3〜5個選ぼう。意味を読んだら教科書を閉じて、自分の言葉で説明してみる。出てこなかったものは印を付けて、翌日もう一度。",
+  ],
+  [
+    "数学が分からなくなってきた",
+    "分からなくなった問題を1問選び、どの行までは分かるか確かめよう。解説を見ながら例題を解き、そのあと見ずにもう一度。止まった所をメモして塾や学校で質問しよう。",
+  ],
+  [
+    "練習で疲れて何もできない",
+    "疲れが強い日は無理に予定を詰めなくて大丈夫。余力があれば単語を少し見るなど、短いものをひとつ。どうしても難しい日は、ホームからお休みを申告しておうちの人に相談しよう。",
+  ],
+  [
+    "委員会で帰りが遅い日は？",
+    "上の「委員会の日（17:00）」を押すと、使える時間が変わるよ。実際の下校時刻が違う日は直して保存。締切の近い宿題を優先して、残りは短くするか別の日に予定しよう。",
+  ],
+  [
+    "テスト前は何をすればいい？",
+    "テスト範囲と提出物を確認して、まず間違えた問題や説明できない用語を見つけよう。そこを小さく分けて今日の予定に入れる。できた問題も翌日にもう一度確かめ、就寝の目安は守ろう。",
+  ],
+];

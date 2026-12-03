@@ -127,7 +127,13 @@ export default function Calendar({ state }: Props) {
             <b>新しいチェック {daily(state, sel)} / 10</b>
             {ITEMS.filter((i) => checked(state, sel, i.id)).map((i) => (
               <p className="small" key={i.id}>
-                ✓ {i.name} +1pt{" "}
+                ✓{" "}
+                {i.id === "kneeling-jump" &&
+                !entries(state)[`check:${sel}:kneeling-jump`] &&
+                entries(state)[`check:${sel}:lunge`]?.done
+                  ? "ランジ（以前の種目）"
+                  : i.name}{" "}
+                +1pt{" "}
                 {entries(state)[`check:${sel}:${i.id}`]?.value
                   ? `・計測 ${fmtSec(entries(state)[`check:${sel}:${i.id}`].value!)}`
                   : ""}
