@@ -9,6 +9,7 @@ export type Route =
   | { name: 'zukan' }
   | { name: 'passbook' }
   | { name: 'settings' }
+  | { name: 'study' | 'setup' | 'legacy-passbook' }
   | { name: 'zukan-item'; id: string }
   | { name: 'link'; mode: 'child' | 'parent'; token: string }
   | { name: 'parent-home' };
@@ -22,6 +23,9 @@ function parse(hash: string): Route {
     case 'calendar': return { name: 'calendar' };
     case 'zukan': return parts[1] ? { name: 'zukan-item', id: parts[1] } : { name: 'zukan' };
     case 'passbook': return { name: 'passbook' };
+    case 'study': return { name: 'study' };
+    case 'setup': return { name: 'setup' };
+    case 'legacy-passbook': return { name: 'legacy-passbook' };
     case 'settings': return { name: 'settings' };
     case 'u': return parts[1] ? { name: 'link', mode: 'child', token: parts[1] } : { name: 'home' };
     case 'p': return parts[1] ? { name: 'link', mode: 'parent', token: parts[1] } : { name: 'home' };

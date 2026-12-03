@@ -205,3 +205,57 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .status b { font-size: 14px; }
 button.pill { min-height: 36px; }
 .btn:disabled { opacity: 0.45; box-shadow: none; }
+
+/* The renewal keeps Riho's soft pink notebook and adds a concert-ticket motif. */
+.renewal { line-height:1.65; }
+.renewal h1 {font-size:clamp(19px,5.3vw,24px);line-height:1.5;}
+.renewal h3 {font-size:15px;margin:8px 0 0;}
+.renewal .muted {color:#806b72;}
+.r-title {font-size:18px;line-height:1.5;}
+.renewal .card {padding:20px 18px;}
+.r-ticket {position:relative;overflow:hidden;background:linear-gradient(135deg,#f6dfeb,#eae3f5);border:1px solid #dfc6da;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px;}
+.r-ticket::after {content:'';border-bottom:2px dashed #b29ab6;position:absolute;left:0;right:0;bottom:74px;opacity:.35;pointer-events:none;}
+.r-ticket h2 {font-size:30px;line-height:1.5;letter-spacing:.03em;}
+.r-ticket-icon {position:absolute;right:20px;top:30px;font-size:70px;color:#b59bbb;transform:rotate(12deg);opacity:.35;}
+.r-ticket .chip {align-self:flex-start;}
+.renewal progress {appearance:none;width:100%;height:10px;border:0;border-radius:20px;overflow:hidden;background:#f4e8ec;}
+.renewal progress::-webkit-progress-bar {background:#f4e8ec;border-radius:20px;}
+.renewal progress::-webkit-progress-value {background:#c56787;border-radius:20px;}
+.renewal progress::-moz-progress-bar {background:#c56787;border-radius:20px;}
+.r-checks {display:flex;flex-direction:column;gap:8px;}
+.r-check {display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0e4e6;}
+.r-check .grow {min-width:0;flex:1;}
+.r-check b {font-size:14px;}
+.r-check .chip {flex-shrink:0;}
+.r-tick {min-width:44px;height:44px;border:2px solid #e8ccd5;border-radius:15px;color:#9e6278;font-size:22px;background:#fff8fa;}
+.is-done .r-tick {background:#d9ede3;border-color:#bbd8c9;color:#37694e;}
+.is-done .grow {color:#557260;}
+.renewal label {display:flex;flex-direction:column;gap:6px;font-size:14px;min-width:0;}
+.renewal label.row {flex-direction:row;align-items:center;}
+.renewal form {display:flex;flex-direction:column;gap:14px;}
+.renewal input:not([type=checkbox]),.renewal textarea,.renewal select {box-sizing:border-box;width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:#fffcfd;border:1.5px solid #decbd1;border-radius:12px;padding:10px 12px;}
+.renewal textarea {min-height:90px;resize:vertical;}
+.renewal input[type=checkbox] {width:22px;height:22px;accent-color:#ba6583;flex-shrink:0;}
+.renewal .row>label {flex:1;}
+.renewal button:disabled {cursor:default;opacity:.6;}
+.renewal .chip {min-height:44px;color:#9d4665;}
+.renewal .chip.on {color:#fff;background:#a55371;}
+.r-stamps {display:flex;gap:10px;font-size:27px;color:#e9dfe1;}
+.r-stamps .filled {color:#ba7b26;}
+.r-balance {font-size:19px;font-weight:900;}
+.r-balance strong {font-size:44px;}
+.r-record {padding:14px 0;border-bottom:1px dashed #dbc5cf;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere;}
+.r-record:last-child {border-bottom:0;}
+.r-record .chip {align-self:flex-start;}
+.r-received {color:#37694e;background:#e7f3ec;border-radius:10px;padding:10px;font-size:13px;}
+.r-text {white-space:pre-wrap;overflow-wrap:anywhere;}
+.r-links {display:grid;gap:10px;}
+.r-links button {min-height:48px;text-align:left;border-bottom:1px solid #dfc9d0;padding:10px 4px;font-size:14px;}
+.r-subtabs {display:flex;flex-wrap:wrap;gap:6px;}
+.r-notice {background:#e8f2ea;color:#3f6650;border-radius:12px;padding:12px;}
+.r-sync-error {background:#fff0ce;padding:14px;margin:12px;border-radius:12px;font-size:13px;line-height:1.7;}
+.renewal .btn {font-size:15px;padding:12px;letter-spacing:0;}
+:focus-visible {outline:3px solid #9064bb;outline-offset:3px;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+
+.r-confirm{position:fixed;inset:0;background:#4a3b3e66;z-index:1000;display:grid;place-items:center;padding:24px;}.r-confirm .card{width:min(100%,400px);box-shadow:0 12px 40px #4a3b3e33;}
