@@ -1133,6 +1133,14 @@ function Plan({
             </li>
           ))}
         </ol>
+        {a.practiceNotes.map((event) => (
+          <p className="small muted" key={event.text}>
+            ACACIA・{event.text} {event.time && event.end
+              ? `${event.time}〜${event.end}（自由参加・空き時間の計算外）`
+              : "（時刻の記載なし・空き時間の計算外）"}
+          </p>
+        ))}
+
         <form
           key={`${date}:${plan?.time}:${plan?.status}`}
           onSubmit={(e) => {

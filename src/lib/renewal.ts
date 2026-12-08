@@ -70,6 +70,7 @@ export interface Entry {
     | "price"
     | "redeem"
     | "delivery"
+    | "practice-event"
     | "plan"
     | "task"
     | "note"
@@ -264,12 +265,23 @@ export function available(s: AppState, date: string) {
       end: minutes(config(s, cram + "End")) + t,
     });
   }
-  if (dow === 2 || dow === 3) {
-    const t = Number(config(s, "practiceTravel"));
+  const practice = Object.values(entries(s))
+    .filter(e => e.kind === "practice-event" && e.date === date);
+  const practiceNotes = practice.filter(e => !e.time || !e.end || e.status === "optional");
+  const travel = Number(config(s, "practiceTravel"));
+  for (const event of practice) {
+    if (!event.time || !event.end || event.status === "optional") continue;
+    intervals.push({
+      name: `ACACIA・${event.text}`,
+      start: Math.max(0, minutes(event.time) - travel),
+      end: Math.min(1440, minutes(event.end) + travel),
+    });
+  }
+  if (!practice.length && (dow === 2 || dow === 3)) {
     intervals.push({
       name: "ACACIA（移動込み）",
-      start: minutes(config(s, "practiceStart")) - t,
-      end: minutes(config(s, "practiceEnd")) + t,
+      start: minutes(config(s, "practiceStart")) - travel,
+      end: minutes(config(s, "practiceEnd")) + travel,
     });
   }
   const sorted = intervals
@@ -285,6 +297,7 @@ export function available(s: AppState, date: string) {
   return {
     school,
     intervals,
+    practiceNotes,
     free:
       Number.isFinite(start) && end >= start
         ? Math.max(0, end - start - blocked - Number(config(s, "breaks")))
